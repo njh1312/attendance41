@@ -2,185 +2,163 @@
 <html lang="ko">
   <head>
     <meta charset="UTF-8" />
-    <title>2026학년도 4학년 가람반 출석부 (서류 관리 포함)</title>
+    <title>다정초 4학년 가람반 출석부</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <style>
-      :root {
-        --primary-color: #4a90e2;
-        --bg-color: #f4f7f6;
-        --absent-color: #fff0f0;
-        --accent-color: #27ae60;
-      }
       body {
         font-family: 'Malgun Gothic', sans-serif;
-        background: var(--bg-color);
-        padding: 20px;
-        color: #333;
+        background: #f0f2f5;
+        padding: 10px;
       }
       .container {
-        max-width: 950px;
+        max-width: 800px;
         margin: 0 auto;
         background: white;
-        padding: 25px;
-        border-radius: 15px;
-        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-      }
-      h2 {
-        text-align: center;
-        color: #2c3e50;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
       }
 
-      .tabs {
+      /* ⭐ 버튼을 맨 위로 고정 ⭐ */
+      .header-controls {
+        position: sticky;
+        top: 0;
+        background: white;
+        padding: 15px 0;
+        border-bottom: 2px solid #eee;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .btn-row {
         display: flex;
         gap: 10px;
-        margin-bottom: 20px;
-        border-bottom: 2px solid #ddd;
       }
-      .tab-btn {
-        padding: 12px 25px;
-        cursor: pointer;
+      .btn {
+        flex: 1;
+        padding: 12px;
         border: none;
-        background: none;
-        font-size: 16px;
+        border-radius: 8px;
         font-weight: bold;
-        color: #777;
-      }
-      .tab-btn.active {
-        color: var(--primary-color);
-        border-bottom: 3px solid var(--primary-color);
-      }
-      .tab-content {
-        display: none;
-      }
-      .tab-content.active {
-        display: block;
+        cursor: pointer;
+        font-size: 15px;
+        color: white;
       }
 
-      .top-bar {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-        background: #f9f9f9;
-        padding: 15px;
-        border-radius: 10px;
+      .save-btn {
+        background: #4a90e2;
+      } /* 파란색: 저장 */
+      .excel-btn {
+        background: #27ae60;
+        border: 2px solid #1e8449;
+      } /* 초록색: 엑셀 */
+
+      .date-input {
+        padding: 10px;
+        font-size: 16px;
+        width: 100%;
+        box-sizing: border-box;
       }
 
+      /* 테이블 스타일 */
       table {
         width: 100%;
         border-collapse: collapse;
-        margin-bottom: 20px;
+        margin-top: 20px;
       }
       th,
       td {
-        padding: 12px;
         border-bottom: 1px solid #eee;
+        padding: 10px;
         text-align: center;
       }
       th {
         background: #f8f9fa;
       }
-
       .absent-row {
-        background-color: var(--absent-color);
+        background: #fff0f0;
       }
-      .save-btn {
-        display: block;
-        width: 100%;
-        padding: 15px;
-        background: var(--primary-color);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-size: 16px;
-        font-weight: bold;
-        cursor: pointer;
-        transition: 0.3s;
-      }
-      .save-btn:hover {
-        background: #357abd;
+      input[type='text'] {
+        width: 90%;
+        padding: 5px;
       }
 
-      /* 서류 관리 스타일 */
-      .summary-table {
-        width: 100%;
+      /* 탭 스타일 */
+      .tabs {
+        display: flex;
         margin-top: 15px;
-        border: 1px solid #ddd;
-        border-radius: 8px;
-        overflow: hidden;
       }
-      .summary-table th {
-        background: #e9ecef;
-        font-size: 0.9em;
-      }
-      .doc-label {
-        font-size: 0.85em;
-        margin-left: 5px;
+      .tab {
+        flex: 1;
+        padding: 10px;
+        text-align: center;
         cursor: pointer;
-      }
-      .status-tag {
-        padding: 2px 8px;
-        border-radius: 10px;
-        font-size: 0.8em;
+        background: #eee;
+        border-radius: 5px 5px 0 0;
         font-weight: bold;
       }
-      .status-none {
-        background: #ffdada;
-        color: #cf0000;
+      .tab.active {
+        background: #4a90e2;
+        color: white;
       }
-      .status-done {
-        background: #d4edda;
-        color: #155724;
+      .tab-content {
+        display: none;
+        padding: 15px 0;
+      }
+      .tab-content.active {
+        display: block;
       }
     </style>
   </head>
   <body>
     <div class="container">
-      <h2>🏫 2026년 4학년 가람반 출석부</h2>
+      <h2 style="text-align: center">🏫 다정초 4학년 가람반 출석부</h2>
 
-      <div class="top-bar">
-        <div>
-          <strong>📅 날짜 선택:</strong>
-          <input type="date" id="currentDate" onchange="loadTodayData()" />
+      <div class="header-controls">
+        <input
+          type="date"
+          id="targetDate"
+          class="date-input"
+          onchange="loadData()"
+        />
+
+        <div class="btn-row">
+          <button class="btn save-btn" onclick="saveData()">
+            💾 오늘 기록 저장
+          </button>
+          <button class="btn excel-btn" onclick="exportExcel()">
+            📊 전체 엑셀 다운로드
+          </button>
         </div>
-        <div>총 인원: <strong>24명</strong></div>
       </div>
 
       <div class="tabs">
-        <button class="tab-btn active" onclick="openTab('check-tab')">
-          1. 출석 체크
-        </button>
-        <button class="tab-btn" onclick="openTab('summary-tab')">
-          2. 결석자 서류 관리
-        </button>
+        <div id="t1" class="tab active" onclick="showTab(1)">1. 출석 체크</div>
+        <div id="t2" class="tab" onclick="showTab(2)">2. 서류 관리</div>
       </div>
 
-      <div id="check-tab" class="tab-content active">
+      <div id="c1" class="tab-content active">
         <table>
           <thead>
             <tr>
-              <th style="width: 10%">번호</th>
-              <th style="width: 20%">이름</th>
-              <th style="width: 15%">출석여부</th>
-              <th style="width: 55%">결석 사유</th>
+              <th>번호</th>
+              <th>이름</th>
+              <th>출결</th>
+              <th>사유</th>
             </tr>
           </thead>
-          <tbody id="student-list"></tbody>
+          <tbody id="list-body"></tbody>
         </table>
-        <button class="save-btn" onclick="saveData()">
-          오늘의 기록 저장하기
-        </button>
       </div>
 
-      <div id="summary-tab" class="tab-content">
-        <div id="absent-summary"></div>
-        <p style="font-size: 0.8em; color: #666; margin-top: 10px">
-          * 체크박스를 변경한 후 '기록 저장하기'를 눌러야 상태가 유지됩니다.
-        </p>
+      <div id="c2" class="tab-content">
+        <div id="absent-view"></div>
       </div>
     </div>
 
     <script>
-      const studentNames = [
+      const names = [
         '고서은',
         '곽예준',
         '김강민',
@@ -207,165 +185,142 @@
         '한태희',
       ];
 
-      document.getElementById('currentDate').valueAsDate = new Date();
+      document.getElementById('targetDate').valueAsDate = new Date();
 
-      // 명단 생성
-      function renderStudents() {
-        const listBody = document.getElementById('student-list');
-        listBody.innerHTML = '';
-        studentNames.forEach((name, index) => {
-          const row = document.createElement('tr');
-          row.innerHTML = `
-                <td>${index + 1}</td>
-                <td class="name-td"><strong>${name}</strong></td>
-                <td><input type="checkbox" checked class="presence-check" onchange="toggleReason(this)"></td>
-                <td><input type="text" class="reason-input" disabled placeholder="-"></td>
-            `;
-          listBody.appendChild(row);
-        });
+      function render() {
+        const body = document.getElementById('list-body');
+        body.innerHTML = names
+          .map(
+            (n, i) => `
+            <tr>
+                <td>${i + 1}</td>
+                <td><b>${n}</b></td>
+                <td><input type="checkbox" checked onchange="handleCheck(this)"></td>
+                <td><input type="text" class="reason" disabled placeholder="-"></td>
+            </tr>
+        `,
+          )
+          .join('');
       }
 
-      function toggleReason(checkbox) {
-        const row = checkbox.closest('tr');
-        const reasonInput = row.querySelector('.reason-input');
-        if (checkbox.checked) {
-          row.classList.remove('absent-row');
-          reasonInput.disabled = true;
-          reasonInput.value = '';
-        } else {
-          row.classList.add('absent-row');
-          reasonInput.disabled = false;
-        }
+      function handleCheck(cb) {
+        const row = cb.closest('tr');
+        const input = row.querySelector('.reason');
+        row.classList.toggle('absent-row', !cb.checked);
+        input.disabled = cb.checked;
+        if (cb.checked) input.value = '';
       }
 
-      function openTab(tabId) {
-        document
-          .querySelectorAll('.tab-content')
-          .forEach((t) => t.classList.remove('active'));
-        document
-          .querySelectorAll('.tab-btn')
-          .forEach((b) => b.classList.remove('active'));
-        document.getElementById(tabId).classList.add('active');
-        event.currentTarget.classList.add('active');
-        if (tabId === 'summary-tab') updateSummary();
+      function showTab(n) {
+        document.getElementById('c1').classList.toggle('active', n === 1);
+        document.getElementById('c2').classList.toggle('active', n === 2);
+        document.getElementById('t1').classList.toggle('active', n === 1);
+        document.getElementById('t2').classList.toggle('active', n === 2);
+        if (n === 2) updateAbsentView();
       }
 
-      // 데이터 저장
       function saveData() {
-        const date = document.getElementById('currentDate').value;
-        const rows = document.querySelectorAll('#student-list tr');
-        let absentList = [];
+        const date = document.getElementById('targetDate').value;
+        const rows = document.querySelectorAll('#list-body tr');
+        let data = [];
+        const db = JSON.parse(localStorage.getItem('attDB') || '{}');
 
-        // 기존 저장된 데이터 가져오기 (서류 체크 상태 보존을 위함)
-        const db = JSON.parse(localStorage.getItem('attendanceDB') || '{}');
-        const existingData = db[date] || [];
-
-        rows.forEach((row, idx) => {
-          const isPresent = row.querySelector('.presence-check').checked;
-          if (!isPresent) {
-            const name = row.cells[1].innerText;
-            const reason = row.querySelector('.reason-input').value;
-
-            // 기존에 체크했던 서류 상태가 있다면 유지, 없으면 false
-            const oldRecord = existingData.find((d) => d.name === name);
-            absentList.push({
-              no: row.cells[0].innerText,
-              name: name,
-              reason: reason || '사유 미기재',
-              doc1: oldRecord ? oldRecord.doc1 : false, // 신고서
-              doc2: oldRecord ? oldRecord.doc2 : false, // 보고서
+        rows.forEach((row, i) => {
+          const isP = row.querySelector('input[type="checkbox"]').checked;
+          if (!isP) {
+            const old = (db[date] || []).find((x) => x.name === names[i]);
+            data.push({
+              no: i + 1,
+              name: names[i],
+              reason: row.querySelector('.reason').value || '미기재',
+              doc1: old ? old.doc1 : false,
+              doc2: old ? old.doc2 : false,
             });
           }
         });
-
-        db[date] = absentList;
-        localStorage.setItem('attendanceDB', JSON.stringify(db));
-        alert('기록이 안전하게 저장되었습니다.');
-        updateSummary();
+        db[date] = data;
+        localStorage.setItem('attDB', JSON.stringify(db));
+        alert('저장되었습니다!');
       }
 
-      // 서류 체크 업데이트 기능
-      function updateDocStatus(name, docType, checked) {
-        const date = document.getElementById('currentDate').value;
-        const db = JSON.parse(localStorage.getItem('attendanceDB') || '{}');
-        const dayData = db[date] || [];
+      function updateAbsentView() {
+        const date = document.getElementById('targetDate').value;
+        const db = JSON.parse(localStorage.getItem('attDB') || '{}');
+        const list = db[date] || [];
+        const view = document.getElementById('absent-view');
 
-        const student = dayData.find((s) => s.name === name);
-        if (student) {
-          student[docType] = checked;
-          db[date] = dayData;
-          localStorage.setItem('attendanceDB', JSON.stringify(db));
-        }
-      }
-
-      // 결석자 탭 업데이트
-      function updateSummary() {
-        const date = document.getElementById('currentDate').value;
-        const summaryDiv = document.getElementById('absent-summary');
-        const db = JSON.parse(localStorage.getItem('attendanceDB') || '{}');
-        const data = db[date] || [];
-
-        if (data.length === 0) {
-          summaryDiv.innerHTML = `<h3>📅 ${date}</h3><div style="padding:20px; text-align:center; background:#eee; border-radius:10px;">결석생이 없습니다. 😊</div>`;
+        if (list.length === 0) {
+          view.innerHTML = '<p>결석생이 없습니다.</p>';
           return;
         }
 
-        let html = `<h3>📅 ${date} 결석자 서류 관리</h3>`;
-        html += `<table class="summary-table">
-                    <thead>
-                        <tr>
-                            <th>번호/이름</th>
-                            <th>결석 사유</th>
-                            <th>결석신고서</th>
-                            <th>교외체험학습 신청서 및 보고서</th>
-                        </tr>
-                    </thead>
-                    <tbody>`;
+        let h =
+          '<table><thead><tr><th>이름</th><th>결석신고서</th><th>교외체험신청서보고서</th></tr></thead><tbody>';
+        list.forEach((s) => {
+          h += `<tr><td>${s.name}</td>
+                <td><input type="checkbox" ${s.doc1 ? 'checked' : ''} onchange="setD('${date}','${s.name}','doc1',this.checked)"></td>
+                <td><input type="checkbox" ${s.doc2 ? 'checked' : ''} onchange="setD('${date}','${s.name}','doc2',this.checked)"></td></tr>`;
+        });
+        view.innerHTML = h + '</tbody></table>';
+      }
 
+      function setD(d, n, f, v) {
+        const db = JSON.parse(localStorage.getItem('attDB') || '{}');
+        db[d].find((x) => x.name === n)[f] = v;
+        localStorage.setItem('attDB', JSON.stringify(db));
+      }
+
+      function loadData() {
+        render();
+        const date = document.getElementById('targetDate').value;
+        const data =
+          JSON.parse(localStorage.getItem('attDB') || {})[date] || [];
+        const rows = document.querySelectorAll('#list-body tr');
         data.forEach((s) => {
-          html += `
-                <tr>
-                    <td>${s.no}. ${s.name}</td>
-                    <td style="font-size:0.9em;">${s.reason}</td>
-                    <td>
-                        <input type="checkbox" ${s.doc1 ? 'checked' : ''} onchange="updateDocStatus('${s.name}', 'doc1', this.checked)">
-                        <span class="doc-label">제출</span>
-                    </td>
-                    <td>
-                        <input type="checkbox" ${s.doc2 ? 'checked' : ''} onchange="updateDocStatus('${s.name}', 'doc2', this.checked)">
-                        <span class="doc-label">제출</span>
-                    </td>
-                </tr>`;
+          const r = rows[s.no - 1];
+          r.querySelector('input[type="checkbox"]').checked = false;
+          r.querySelector('.reason').disabled = false;
+          r.querySelector('.reason').value = s.reason;
+          r.classList.add('absent-row');
         });
-        html += `</tbody></table>`;
-        summaryDiv.innerHTML = html;
       }
 
-      // 날짜 변경 시 데이터 로드
-      function loadTodayData() {
-        renderStudents();
-        const date = document.getElementById('currentDate').value;
-        const db = JSON.parse(localStorage.getItem('attendanceDB') || '{}');
-        const dayData = db[date] || [];
+      function exportExcel() {
+        const db = JSON.parse(localStorage.getItem('attDB') || '{}');
+        const dates = Object.keys(db).sort();
+        if (dates.length === 0) return alert('저장된 데이터가 없습니다.');
 
-        const rows = document.querySelectorAll('#student-list tr');
-        dayData.forEach((absentStudent) => {
-          const rowIndex = parseInt(absentStudent.no) - 1;
-          const row = rows[rowIndex];
-          if (row) {
-            const cb = row.querySelector('.presence-check');
-            const ri = row.querySelector('.reason-input');
-            cb.checked = false;
-            ri.disabled = false;
-            ri.value = absentStudent.reason;
-            row.classList.add('absent-row');
-          }
-        });
-        updateSummary();
+        let rows = [
+          [
+            '날짜',
+            '번호',
+            '이름',
+            '사유',
+            '결석신고서',
+            '교외체험신청서보고서',
+          ],
+        ];
+        dates.forEach((d) =>
+          db[d].forEach((s) =>
+            rows.push([
+              d,
+              s.no,
+              s.name,
+              s.reason,
+              s.doc1 ? 'O' : 'X',
+              s.doc2 ? 'O' : 'X',
+            ]),
+          ),
+        );
+
+        const ws = XLSX.utils.aoa_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, '출석');
+        XLSX.writeFile(wb, '2026년_다정초_4학년_가람반_출석부.xlsx');
       }
 
-      renderStudents();
-      loadTodayData();
+      render();
+      loadData();
     </script>
   </body>
 </html>
